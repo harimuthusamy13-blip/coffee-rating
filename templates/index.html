@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>The Great Coffee Rating App</title>
+  <style>
+    body { font-family: Arial; background: #e8dcc8; display: flex; justify-content: center; padding: 30px 15px; margin: 0; }
+    .app { background: #2f4f5a; padding: 20px; border-radius: 16px; width: 100%; max-width: 450px; }
+    h1 { color: #f5e6c8; text-align: center; margin: 0 0 20px; font-size: 24px; }
+    .coffee { background: #f5ead3; border-radius: 10px; padding: 12px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .info h3 { margin: 0 0 4px; font-size: 16px; color: #3b2a1a; }
+    .info p { margin: 0 0 4px; font-size: 13px; color: #6b5a47; }
+    .votes { font-weight: bold; font-size: 13px; color: #3b2a1a; }
+    button { width: 40px; height: 40px; background: #1d8cf8; color: white; border: 0; border-radius: 8px; font-size: 24px; cursor: pointer; }
+    button:hover { background: #0b6fd0; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>&#9749; The Great Coffee Rating App</h1>
+    <div id="list"></div>
+  </div>
+
+  <script>
+    async function loadCoffees() {
+      const res = await fetch("/api/coffees");
+      const coffees = await res.json();
+      let html = "";
+      for (const c of coffees) {
+        html += `<div class="coffee">
+                   <div class="info">
+                     <h3>${c.name}</h3>
+                     <p>${c.description}</p>
+                     <span class="votes">Votes: <span id="v${c.id}">${c.votes}</span></span>
+                   </div>
+                   <button onclick="vote(${c.id})">+</button>
+                 </div>`;
+      }
+      document.getElementById("list").innerHTML = html;
+    }
+
+    async function vote(id) {
+      const res = await fetch("/api/vote/" + id, { method: "POST" });
+      const data = await res.json();
+      document.getElementById("v" + id).innerText = data.votes;
+    }
+
+    loadCoffees();
+  </script>
+</body>
+</html>
